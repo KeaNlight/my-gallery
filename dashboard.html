@@ -206,10 +206,13 @@ countBox.textContent = `共 ${currentItems.length} 条记录`;
                target="_blank" rel="noopener noreferrer">打开外部链接</a>`
           : ""}
         <div>
-          <button type="button" data-edit="${escapeHtml(item.id)}">
-            编辑
-          </button>
-        </div>
+  <button type="button" data-edit="${escapeHtml(item.id)}">
+    编辑
+  </button>
+  <button type="button" class="secondary" data-delete="${escapeHtml(item.id)}">
+    删除
+  </button>
+</div>
       </article>
     `).join("");
 
@@ -255,25 +258,65 @@ document.getElementById("createForm").addEventListener("submit", async event => 
   }
 });
 
-itemsBox.addEventListener("click", event => {
-  const button = event.target.closest("[data-edit]");
-  if (!button) return;
 
-  const item = currentItems.find(x => x.id === button.dataset.edit);
-  if (!item) return;
+itemsBox.addEventListener("click", async event => {
+  const editButton = event.target.closest("[data-edit]");
+  const deleteButton = event.target.closest("[data-delete]");
 
-  const form = document.getElementById("editForm");
-  form.elements.id.value = item.id;
-  form.elements.title.value = item.title || "";
-  form.elements.category.value = item.category || "合照";
-  form.elements.description.value = item.description || "";
-  form.elements.externalUrl.value = item.external_url || "";
-  form.elements.status.value = item.status || "draft";
+  if (editButton) {
+    const item = currentItems.find(
+      x => x.id === editButton.dataset.edit
+    );
+    if (!item) return;
 
-  document.getElementById("editMessage").textContent = "";
-  editPanel.hidden = false;
-  editPanel.scrollIntoView({ behavior: "smooth" });
+    const form = document.getElementById("editForm");
+    form.elements.id.value = item.id;
+    form.elements.title.value = item.title || "";
+    form.elements.category.value = item.category || "合照";
+    form.elements.description.value = item.description || "";
+    form.elements.externalUrl.value = item.external_url || "";
+    form.elements.status.value = item.status || "draft";
+
+    document.getElementById("editMessage").textContent = "";
+    editPanel.hidden = false;
+    editPanel.scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+
+  if (deleteButton) {
+    const id = deleteButton.dataset.delete;
+    const item = currentItems.find(x => x.id === id);
+    if (!item) return;
+
+    if (!confirm(`确定要删除「${item.title}」吗？此操作无法撤销。`)) {
+      return;
+    }
+
+    deleteButton.disabled = true;
+
+    try {
+      const response = await api("/api/admin/delete-item", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "删除失败");
+      }
+
+      await loadItems();
+      editPanel.hidden = true;
+      alert("删除成功！");
+    } catch (error) {
+      alert(error.message);
+      deleteButton.disabled = false;
+    }
+  }
 });
+
 
 document.getElementById("cancelEdit").addEventListener("click", () => {
   editPanel.hidden = true;
