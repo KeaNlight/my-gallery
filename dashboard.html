@@ -8,61 +8,29 @@
 <title>内容管理 · 安猪拉 ARCHIVE</title>
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  padding:20px;
-  background:#f5f3ef;
-  color:#292929;
-  font-family:system-ui,sans-serif
-}
-header{
-  max-width:850px;
-  margin:10px auto 24px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:12px
-}
+body{margin:0;padding:18px;background:#f5f3ef;color:#292929;font-family:system-ui,sans-serif}
+header,main{max-width:850px;margin:16px auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 h1{font-size:23px;margin:0}
-.sub{font-size:13px;color:#888;margin-top:6px}
-button{
-  border:0;
-  border-radius:8px;
-  padding:10px 15px;
-  background:#292929;
-  color:white;
-  cursor:pointer
-}
-main{max-width:850px;margin:auto}
-.toolbar{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:16px
-}
-.count{font-size:13px;color:#777}
-.item{
-  background:white;
-  border:1px solid #e8e5df;
-  border-radius:12px;
-  padding:17px;
-  margin-bottom:12px;
-  overflow-wrap:anywhere
-}
-.item h3{font-size:17px;margin:0 0 8px}
+.sub,.hint{font-size:13px;color:#888;margin-top:6px}
+button{border:0;border-radius:8px;padding:11px 15px;background:#292929;color:white;cursor:pointer}
+button:disabled{opacity:.6}
+section{background:white;border:1px solid #e8e5df;border-radius:12px;padding:18px;margin-bottom:16px}
+h2{font-size:18px;margin:0 0 16px}
+label{display:block;font-size:13px;margin:14px 0 7px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font:inherit;font-size:14px;background:white}
+textarea{min-height:105px;resize:vertical}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.secondary{background:#777}
+.item{border:1px solid #eee;border-radius:9px;padding:15px;margin-top:12px;overflow-wrap:anywhere}
+.item h3{margin:0 0 8px;font-size:16px}
 .item p{font-size:14px;color:#666;line-height:1.6}
-.meta{font-size:12px;color:#999;margin-top:12px}
-.status{font-size:12px;color:#666}
-#message{padding:20px 0;color:#777;font-size:14px}
-a{color:#555}
-@media(max-width:480px){
-  body{padding:14px}
-  header{align-items:flex-start}
-}
+.meta{font-size:12px;color:#888;margin-top:10px}
+#message{font-size:13px;color:#666;margin-top:12px;line-height:1.5}
+@media(max-width:480px){body{padding:12px}header{align-items:flex-start}}
 </style>
 </head>
 <body>
-
 <header>
   <div>
     <h1>内容管理</h1>
@@ -72,62 +40,77 @@ a{color:#555}
 </header>
 
 <main>
-  <div class="toolbar">
-    <strong>归档内容</strong>
-    <span class="count" id="count">正在加载</span>
-  </div>
+  <section>
+    <h2>新增归档</h2>
+    <form id="createForm">
+      <label for="title">标题 *</label>
+      <input id="title" maxlength="200" required placeholder="输入内容标题">
 
-  <div id="message">正在读取数据库……</div>
-  <div id="items"></div>
+      <label for="category">分类 *</label>
+      <select id="category" required>
+        <option value="合照">合照</option>
+        <option value="综艺物料">综艺物料</option>
+        <option value="外网搬运">外网搬运</option>
+      </select>
+
+      <label for="description">文字说明</label>
+      <textarea id="description" maxlength="10000" placeholder="添加内容说明、出处或备注"></textarea>
+
+      <label for="externalUrl">外部链接</label>
+      <input id="externalUrl" type="url" placeholder="https://...">
+
+      <label for="status">发布状态</label>
+      <select id="status">
+        <option value="draft">保存为草稿</option>
+        <option value="published">公开发布</option>
+      </select>
+
+      <div class="actions">
+        <button id="saveButton" type="submit">保存归档</button>
+      </div>
+      <div id="message" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <section>
+    <h2>归档内容</h2>
+    <div class="hint" id="count">正在加载……</div>
+    <div id="items"></div>
+  </section>
 </main>
 
 <script>
 const message=document.getElementById("message");
 const container=document.getElementById("items");
 const count=document.getElementById("count");
+const saveButton=document.getElementById("saveButton");
 
 async function loadItems(){
   try{
-    let response=await fetch("/api/admin/items",{
-      credentials:"same-origin",
-      cache:"no-store"
-    });
+    let response=await fetch("/api/admin/items",{credentials:"same-origin",cache:"no-store"});
 
     if(response.status===401){
-      const refreshed=await fetch("/api/admin/refresh",{
-        method:"POST",
-        credentials:"same-origin",
-        cache:"no-store"
-      });
-
+      const refreshed=await fetch("/api/admin/refresh",{method:"POST",credentials:"same-origin"});
       if(refreshed.ok){
-        response=await fetch("/api/admin/items",{
-          credentials:"same-origin",
-          cache:"no-store"
-        });
+        response=await fetch("/api/admin/items",{credentials:"same-origin",cache:"no-store"});
       }
     }
 
-    if(!response.ok){
-      if(response.status===401||response.status===403){
-        location.href="/admin.html";
-        return;
-      }
-      throw new Error("读取内容失败，请稍后重试");
+    if(response.status===401||response.status===403){
+      location.href="/admin.html";
+      return;
     }
+    if(!response.ok) throw new Error("读取内容失败");
 
     const data=await response.json();
     const items=Array.isArray(data.items)?data.items:[];
-
     count.textContent=`共 ${items.length} 条记录`;
     container.replaceChildren();
 
-    if(items.length===0){
-      message.textContent="目前还没有归档内容。";
+    if(!items.length){
+      container.textContent="目前还没有归档内容。";
       return;
     }
-
-    message.textContent="";
 
     items.forEach(item=>{
       const card=document.createElement("article");
@@ -139,17 +122,11 @@ async function loadItems(){
       const description=document.createElement("p");
       description.textContent=item.description||"暂无说明";
 
-      const category=document.createElement("div");
-      category.className="status";
-      category.textContent=`分类：${item.category||"未分类"} · 状态：${item.status||"未知"}`;
+      const meta=document.createElement("div");
+      meta.className="meta";
+      meta.textContent=`${item.category||"未分类"} · ${item.status==="published"?"已发布":"草稿"}`;
 
-      const date=document.createElement("div");
-      date.className="meta";
-      date.textContent=item.created_at
-        ?new Date(item.created_at).toLocaleString()
-        :"日期未知";
-
-      card.append(title,description,category,date);
+      card.append(title,description,meta);
 
       if(item.external_url){
         const link=document.createElement("a");
@@ -157,25 +134,50 @@ async function loadItems(){
         link.target="_blank";
         link.rel="noopener noreferrer";
         link.textContent="打开外部链接";
-        link.style.display="inline-block";
-        link.style.marginTop="12px";
         card.append(link);
       }
-
       container.append(card);
     });
-
   }catch(error){
-    message.textContent=error.message||"加载失败";
+    count.textContent=error.message||"加载失败";
   }
 }
 
+document.getElementById("createForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  saveButton.disabled=true;
+  message.textContent="正在保存……";
+
+  try{
+    const response=await fetch("/api/admin/create-item",{
+      method:"POST",
+      credentials:"same-origin",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        title:document.getElementById("title").value,
+        category:document.getElementById("category").value,
+        description:document.getElementById("description").value,
+        external_url:document.getElementById("externalUrl").value.trim()||null,
+        status:document.getElementById("status").value
+      })
+    });
+
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error||"保存失败");
+
+    message.textContent="保存成功！";
+    event.target.reset();
+    await loadItems();
+  }catch(error){
+    message.textContent=error.message||"网络连接失败";
+  }finally{
+    saveButton.disabled=false;
+  }
+});
+
 document.getElementById("logout").addEventListener("click",async()=>{
   try{
-    await fetch("/api/admin/logout",{
-      method:"POST",
-      credentials:"same-origin"
-    });
+    await fetch("/api/admin/logout",{method:"POST",credentials:"same-origin"});
   }finally{
     location.href="/admin.html";
   }
@@ -185,4 +187,3 @@ loadItems();
 </script>
 </body>
 </html>
-
