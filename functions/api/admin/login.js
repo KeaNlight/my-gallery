@@ -1,3 +1,4 @@
+
 const SUPABASE_URL = "https://wltkdgllwypvdnsvrdmu.supabase.co";
 const SUPABASE_KEY = "sb_publishable_3opHBq7faUEklfrHD56JxQ_M6hMIzDY";
 
@@ -12,7 +13,6 @@ export async function onRequestPost({ request }) {
       );
     }
 
-    // 验证登录信息
     const loginResponse = await fetch(
       `${SUPABASE_URL}/auth/v1/token?grant_type=password`,
       {
@@ -34,7 +34,6 @@ export async function onRequestPost({ request }) {
       );
     }
 
-    // 检查管理员身份
     const adminResponse = await fetch(
       `${SUPABASE_URL}/rest/v1/rpc/is_archive_admin`,
       {
@@ -50,7 +49,7 @@ export async function onRequestPost({ request }) {
 
     if (!adminResponse.ok) {
       return Response.json(
-        { error: "管理员身份验证暂时失败" },
+        { error: "管理员身份验证失败" },
         { status: 500 }
       );
     }
@@ -64,12 +63,24 @@ export async function onRequestPost({ request }) {
       );
     }
 
-    return Response.json({
-      ok: true,
-      access_token: loginData.access_token,
-      refresh_token: loginData.refresh_token,
-      expires_in: loginData.expires_in
+    const headers = new Headers({
+      "Content-Type": "application/json"
     });
+
+    headers.append(
+      "Set-Cookie",
+      `admin_access=${loginData.access_token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${loginData.expires_in}`
+    );
+
+    headers.append(
+      "Set-Cookie",
+      `admin_refresh=${loginData.refresh_token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=2592000`
+    );
+
+    return new Response(
+      JSON.stringify({ ok: true }),
+      { status: 200, headers }
+    );
 
   } catch {
     return Response.json(
@@ -78,3 +89,4 @@ export async function onRequestPost({ request }) {
     );
   }
 }
+
