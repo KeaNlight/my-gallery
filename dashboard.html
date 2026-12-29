@@ -2,185 +2,321 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>内容管理 · 安猪拉 ARCHIVE</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;padding:18px;background:#f5f3ef;color:#292929;font-family:system-ui,sans-serif}
-header,main{max-width:850px;margin:16px auto}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px}
-h1{font-size:23px;margin:0}
-.sub,.hint{font-size:13px;color:#888;margin-top:6px}
-button{border:0;border-radius:8px;padding:11px 15px;background:#292929;color:white;cursor:pointer}
-button:disabled{opacity:.6}
-section{background:white;border:1px solid #e8e5df;border-radius:12px;padding:18px;margin-bottom:16px}
-h2{font-size:18px;margin:0 0 16px}
-label{display:block;font-size:13px;margin:14px 0 7px}
-input,textarea,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;font:inherit;font-size:14px;background:white}
-textarea{min-height:105px;resize:vertical}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
-.secondary{background:#777}
-.item{border:1px solid #eee;border-radius:9px;padding:15px;margin-top:12px;overflow-wrap:anywhere}
-.item h3{margin:0 0 8px;font-size:16px}
-.item p{font-size:14px;color:#666;line-height:1.6}
-.meta{font-size:12px;color:#888;margin-top:10px}
-#message{font-size:13px;color:#666;margin-top:12px;line-height:1.5}
-@media(max-width:480px){body{padding:12px}header{align-items:flex-start}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>内容管理 · 安猪拉 ARCHIVE</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 22px 16px;
+      font-family: Arial, sans-serif;
+      background: #f6f5f2;
+      color: #292929;
+    }
+    main { max-width: 720px; margin: auto; }
+    h1 { font-size: 23px; }
+    h2 { font-size: 18px; margin-top: 28px; }
+    .sub { color: #777; font-size: 13px; }
+    .panel, .item {
+      background: white;
+      border: 1px solid #e7e5e0;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 14px 0;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      margin: 7px 0 13px;
+      border: 1px solid #ddd;
+      border-radius: 7px;
+      font-size: 15px;
+      background: white;
+    }
+    textarea { min-height: 85px; resize: vertical; }
+    label { font-size: 13px; color: #555; }
+    button {
+      padding: 10px 15px;
+      border: 0;
+      border-radius: 7px;
+      background: #292929;
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+      margin: 4px 5px 4px 0;
+    }
+    button.secondary { background: #777; }
+    button:disabled { opacity: .5; }
+    .item-title { font-size: 17px; font-weight: bold; }
+    .item-desc { white-space: pre-wrap; color: #555; }
+    .meta { font-size: 13px; color: #888; margin: 9px 0; }
+    a { color: #555; }
+    .message { font-size: 14px; color: #555; margin-top: 10px; }
+    [hidden] { display: none !important; }
+  </style>
 </head>
 <body>
-<header>
-  <div>
-    <h1>内容管理</h1>
-    <div class="sub">安猪拉 ARCHIVE · ADMIN</div>
-  </div>
-  <button id="logout">退出登录</button>
-</header>
-
 <main>
-  <section>
+  <h1>内容管理</h1>
+  <div class="sub">安猪拉 ARCHIVE · ADMIN</div>
+  <button id="logoutBtn" class="secondary">退出登录</button>
+
+  <section class="panel">
     <h2>新增归档</h2>
     <form id="createForm">
-      <label for="title">标题 *</label>
-      <input id="title" maxlength="200" required placeholder="输入内容标题">
+      <label>标题</label>
+      <input name="title" required placeholder="输入标题">
 
-      <label for="category">分类 *</label>
-      <select id="category" required>
+      <label>分类</label>
+      <select name="category" required>
         <option value="合照">合照</option>
         <option value="综艺物料">综艺物料</option>
         <option value="外网搬运">外网搬运</option>
       </select>
 
-      <label for="description">文字说明</label>
-      <textarea id="description" maxlength="10000" placeholder="添加内容说明、出处或备注"></textarea>
+      <label>内容说明</label>
+      <textarea name="description" placeholder="填写说明"></textarea>
 
-      <label for="externalUrl">外部链接</label>
-      <input id="externalUrl" type="url" placeholder="https://...">
+      <label>外部链接</label>
+      <input name="externalUrl" type="url" placeholder="https://">
 
-      <label for="status">发布状态</label>
-      <select id="status">
-        <option value="draft">保存为草稿</option>
-        <option value="published">公开发布</option>
+      <label>发布状态</label>
+      <select name="status">
+        <option value="draft">草稿</option>
+        <option value="published">已发布</option>
       </select>
 
-      <div class="actions">
-        <button id="saveButton" type="submit">保存归档</button>
-      </div>
-      <div id="message" role="status" aria-live="polite"></div>
+      <button type="submit">新增归档</button>
+      <div id="createMessage" class="message"></div>
     </form>
   </section>
 
-  <section>
-    <h2>归档内容</h2>
-    <div class="hint" id="count">正在加载……</div>
-    <div id="items"></div>
+  <section class="panel" id="editPanel" hidden>
+    <h2>编辑归档</h2>
+    <form id="editForm">
+      <input type="hidden" name="id">
+
+      <label>标题</label>
+      <input name="title" required>
+
+      <label>分类</label>
+      <select name="category" required>
+        <option value="合照">合照</option>
+        <option value="综艺物料">综艺物料</option>
+        <option value="外网搬运">外网搬运</option>
+      </select>
+
+      <label>内容说明</label>
+      <textarea name="description"></textarea>
+
+      <label>外部链接</label>
+      <input name="externalUrl" type="url" placeholder="https://">
+
+      <label>发布状态</label>
+      <select name="status">
+        <option value="draft">草稿</option>
+        <option value="published">已发布</option>
+      </select>
+
+      <button type="submit">保存修改</button>
+      <button type="button" class="secondary" id="cancelEdit">取消</button>
+      <div id="editMessage" class="message"></div>
+    </form>
   </section>
+
+  <h2>归档内容</h2>
+  <div id="count">正在加载……</div>
+  <div id="items"></div>
 </main>
 
 <script>
-const message=document.getElementById("message");
-const container=document.getElementById("items");
-const count=document.getElementById("count");
-const saveButton=document.getElementById("saveButton");
+const itemsBox = document.getElementById("items");
+const countBox = document.getElementById("count");
+const editPanel = document.getElementById("editPanel");
+let currentItems = [];
 
-async function loadItems(){
-  try{
-    let response=await fetch("/api/admin/items",{credentials:"same-origin",cache:"no-store"});
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
+  })[c]);
+}
 
-    if(response.status===401){
-      const refreshed=await fetch("/api/admin/refresh",{method:"POST",credentials:"same-origin"});
-      if(refreshed.ok){
-        response=await fetch("/api/admin/items",{credentials:"same-origin",cache:"no-store"});
-      }
-    }
+async function api(url, options = {}) {
+  let response = await fetch(url, {
+    ...options,
+    credentials: "same-origin"
+  });
 
-    if(response.status===401||response.status===403){
-      location.href="/admin.html";
-      return;
-    }
-    if(!response.ok) throw new Error("读取内容失败");
-
-    const data=await response.json();
-    const items=Array.isArray(data.items)?data.items:[];
-    count.textContent=`共 ${items.length} 条记录`;
-    container.replaceChildren();
-
-    if(!items.length){
-      container.textContent="目前还没有归档内容。";
-      return;
-    }
-
-    items.forEach(item=>{
-      const card=document.createElement("article");
-      card.className="item";
-
-      const title=document.createElement("h3");
-      title.textContent=item.title||"未命名内容";
-
-      const description=document.createElement("p");
-      description.textContent=item.description||"暂无说明";
-
-      const meta=document.createElement("div");
-      meta.className="meta";
-      meta.textContent=`${item.category||"未分类"} · ${item.status==="published"?"已发布":"草稿"}`;
-
-      card.append(title,description,meta);
-
-      if(item.external_url){
-        const link=document.createElement("a");
-        link.href=item.external_url;
-        link.target="_blank";
-        link.rel="noopener noreferrer";
-        link.textContent="打开外部链接";
-        card.append(link);
-      }
-      container.append(card);
+  if (response.status === 401) {
+    const refresh = await fetch("/api/admin/refresh", {
+      method: "POST",
+      credentials: "same-origin"
     });
-  }catch(error){
-    count.textContent=error.message||"加载失败";
+
+    if (refresh.ok) {
+      response = await fetch(url, {
+        ...options,
+        credentials: "same-origin"
+      });
+    }
+  }
+
+  return response;
+}
+
+async function loadItems() {
+  countBox.textContent = "正在加载……";
+
+  try {
+    const response = await api("/api/admin/items");
+
+    if (response.status === 401 || response.status === 403) {
+      location.href = "/admin.html";
+      return;
+    }
+
+    if (!response.ok) throw new Error("读取失败");
+
+    currentItems = await response.json();
+    countBox.textContent = `共 ${currentItems.length} 条记录`;
+
+    if (!currentItems.length) {
+      itemsBox.textContent = "目前还没有归档内容。";
+      return;
+    }
+
+    itemsBox.innerHTML = currentItems.map(item => `
+      <article class="item">
+        <div class="item-title">${escapeHtml(item.title)}</div>
+        <p class="item-desc">${escapeHtml(item.description)}</p>
+        <div class="meta">
+          ${escapeHtml(item.category)} ·
+          ${item.status === "published" ? "已发布" : "草稿"}
+        </div>
+        ${item.external_url
+          ? `<a href="${escapeHtml(item.external_url)}"
+               target="_blank" rel="noopener noreferrer">打开外部链接</a>`
+          : ""}
+        <div>
+          <button type="button" data-edit="${escapeHtml(item.id)}">
+            编辑
+          </button>
+        </div>
+      </article>
+    `).join("");
+
+  } catch (error) {
+    countBox.textContent = "加载失败：" + error.message;
   }
 }
 
-document.getElementById("createForm").addEventListener("submit",async event=>{
+document.getElementById("createForm").addEventListener("submit", async event => {
   event.preventDefault();
-  saveButton.disabled=true;
-  message.textContent="正在保存……";
 
-  try{
-    const response=await fetch("/api/admin/create-item",{
-      method:"POST",
-      credentials:"same-origin",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        title:document.getElementById("title").value,
-        category:document.getElementById("category").value,
-        description:document.getElementById("description").value,
-        external_url:document.getElementById("externalUrl").value.trim()||null,
-        status:document.getElementById("status").value
+  const form = event.currentTarget;
+  const data = new FormData(form);
+  const message = document.getElementById("createMessage");
+  const button = form.querySelector('button[type="submit"]');
+
+  button.disabled = true;
+  message.textContent = "正在保存……";
+
+  try {
+    const response = await api("/api/admin/create-item", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: data.get("title"),
+        category: data.get("category"),
+        description: data.get("description"),
+        external_url: data.get("externalUrl"),
+        status: data.get("status")
       })
     });
 
-    const data=await response.json();
-    if(!response.ok) throw new Error(data.error||"保存失败");
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "保存失败");
 
-    message.textContent="保存成功！";
-    event.target.reset();
+    form.reset();
+    message.textContent = "保存成功！";
     await loadItems();
-  }catch(error){
-    message.textContent=error.message||"网络连接失败";
-  }finally{
-    saveButton.disabled=false;
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    button.disabled = false;
   }
 });
 
-document.getElementById("logout").addEventListener("click",async()=>{
-  try{
-    await fetch("/api/admin/logout",{method:"POST",credentials:"same-origin"});
-  }finally{
-    location.href="/admin.html";
+itemsBox.addEventListener("click", event => {
+  const button = event.target.closest("[data-edit]");
+  if (!button) return;
+
+  const item = currentItems.find(x => x.id === button.dataset.edit);
+  if (!item) return;
+
+  const form = document.getElementById("editForm");
+  form.elements.id.value = item.id;
+  form.elements.title.value = item.title || "";
+  form.elements.category.value = item.category || "合照";
+  form.elements.description.value = item.description || "";
+  form.elements.externalUrl.value = item.external_url || "";
+  form.elements.status.value = item.status || "draft";
+
+  document.getElementById("editMessage").textContent = "";
+  editPanel.hidden = false;
+  editPanel.scrollIntoView({ behavior: "smooth" });
+});
+
+document.getElementById("cancelEdit").addEventListener("click", () => {
+  editPanel.hidden = true;
+});
+
+document.getElementById("editForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  const data = new FormData(form);
+  const message = document.getElementById("editMessage");
+  const button = form.querySelector('button[type="submit"]');
+
+  button.disabled = true;
+  message.textContent = "正在保存修改……";
+
+  try {
+    const response = await api("/api/admin/update-item", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: data.get("id"),
+        title: data.get("title"),
+        category: data.get("category"),
+        description: data.get("description"),
+        external_url: data.get("externalUrl"),
+        status: data.get("status")
+      })
+    });
+
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "修改失败");
+
+    message.textContent = "修改成功！";
+    await loadItems();
+    editPanel.hidden = true;
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    button.disabled = false;
   }
+});
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  await fetch("/api/admin/logout", {
+    method: "POST",
+    credentials: "same-origin"
+  });
+  location.href = "/admin.html";
 });
 
 loadItems();
