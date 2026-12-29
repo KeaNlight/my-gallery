@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ef">
+  <meta name="description" content="ALD1 ARCHIVE — 图片、双人物料与外网内容归档">
+  <title>ALD1 ARCHIVE</title>
+  <style>
+    :root{--bg:#f5f3ef;--paper:#fff;--ink:#242421;--muted:#89877f;--line:#e8e5de;--accent:#7c806d;--soft:#ecebe4;--radius:18px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+    a{color:inherit;text-decoration:none}button,input{font:inherit}.wrap{width:min(1120px,calc(100% - 36px));margin:auto}
+    header{position:sticky;top:0;z-index:10;background:rgba(245,243,239,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+    .top{height:70px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-size:18px;font-weight:800;letter-spacing:.12em}.brand small{display:block;font-size:9px;font-weight:500;letter-spacing:.2em;color:var(--muted);margin-top:4px}
+    nav{display:flex;align-items:center;gap:22px}nav a{font-size:13px;color:#66665f}nav a:hover,nav a.active{color:var(--ink)}.admin-link{border:1px solid var(--line);padding:9px 13px;border-radius:999px;font-size:12px}
+    .hero{padding:76px 0 50px;display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:end}.eyebrow{font-size:10px;letter-spacing:.22em;color:var(--accent);font-weight:700}.hero h1{font-size:clamp(38px,7vw,76px);line-height:.98;letter-spacing:-.055em;margin:18px 0 16px}.hero p{max-width:490px;color:#77766e;font-size:14px;line-height:1.9;margin:0}.hero-note{border-left:2px solid var(--accent);padding:8px 0 8px 17px;color:#77766e;font-size:12px;line-height:1.8}
+    .intro-strip{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;margin-bottom:40px;font-size:11px;color:var(--muted);letter-spacing:.08em}
+    .section{padding:0 0 64px;scroll-margin-top:90px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:20px}.section-kicker{font-size:10px;letter-spacing:.18em;color:var(--accent);font-weight:700}.section h2{font-size:25px;letter-spacing:-.04em;margin:7px 0 0}.section-desc{font-size:12px;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;min-width:0}.visual{height:210px;background:linear-gradient(135deg,#e9e6de,#d8d9d0);display:flex;align-items:center;justify-content:center;color:#929187;position:relative}.visual:before{content:"";position:absolute;inset:14px;border:1px solid rgba(255,255,255,.6);border-radius:12px}.visual span{font-size:11px;letter-spacing:.12em;z-index:1}.card-body{padding:16px}.meta{font-size:10px;color:var(--muted);letter-spacing:.08em}.card h3{font-size:15px;margin:9px 0 7px}.card p{font-size:12px;line-height:1.7;color:#77766e;margin:0}.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:13px}.tag{font-size:10px;color:#77766e;background:var(--soft);padding:5px 8px;border-radius:99px}
+    .empty{grid-column:1/-1;border:1px dashed #d8d5cc;border-radius:var(--radius);padding:30px;text-align:center;color:var(--muted);font-size:12px;line-height:1.8;background:rgba(255,255,255,.35)}
+    .archive-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-3px 0 18px}.search{width:min(280px,100%);border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 14px;font-size:12px;outline:none}.search:focus{border-color:#a4a592}
+    .about{background:#ebe9e2;padding:34px;border-radius:var(--radius);display:flex;justify-content:space-between;gap:24px;align-items:center}.about h2{font-size:20px;margin:0 0 9px}.about p{font-size:12px;line-height:1.8;color:#77766e;margin:0;max-width:580px}
+    footer{padding:30px 0 42px;color:var(--muted);font-size:10px;letter-spacing:.08em;display:flex;justify-content:space-between;gap:12px}
+    .admin-panel{display:none;position:fixed;inset:0;z-index:30;background:rgba(25,25,23,.45);padding:18px;align-items:center;justify-content:center}.admin-panel.open{display:flex}.admin-box{background:#fff;border-radius:20px;padding:24px;width:min(420px,100%);box-shadow:0 20px 70px #0002}.admin-box h3{margin:0 0 10px}.admin-box p{font-size:13px;line-height:1.8;color:#77766e}.close{float:right;border:0;background:var(--soft);border-radius:50%;width:30px;height:30px;cursor:pointer}
+    @media(max-width:760px){.wrap{width:min(100% - 28px,600px)}.top{height:62px}.brand{font-size:15px}nav{gap:12px}nav a{font-size:11px}.nav-extra{display:none}.hero{padding:54px 0 34px;grid-template-columns:1fr;gap:20px}.hero-note{max-width:420px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.visual{height:155px}.card-body{padding:12px}.card h3{font-size:13px}.about{padding:24px;display:block}.about p{margin-top:10px}.section{padding-bottom:48px}}
+    @media(max-width:420px){nav{gap:9px}nav a{font-size:10px}.grid{grid-template-columns:1fr 1fr}.visual{height:130px}.section h2{font-size:22px}.section-desc{font-size:10px}.intro-strip{font-size:9px}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="#">ALD1 ARCHIVE<small>FAN-MADE CONTENT ARCHIVE</small></a>
+    <nav aria-label="主导航">
+      <a href="#photos">合照</a><a href="#variety">综艺物料</a><a href="#links">外网搬运</a>
+      <a class="nav-extra" href="#about">关于</a>
+    </nav>
+    <a class="admin-link" href="#" id="adminOpen">管理入口</a>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">ALPHA DRIVE ONE · FAN ARCHIVE</div>
+      <h1>Moments,<br>kept together.</h1>
+      <p>把合照、双人物料与各个平台的内容整理在一起。按栏目归档，慢慢积累属于自己的资料库。</p>
+    </div>
+    <div class="hero-note">一个由粉丝整理与维护的非官方资料归档站。<br>内容来源及原始链接以各条目说明为准。</div>
+  </section>
+  <div class="intro-strip"><span>MEMORIES & MATERIALS</span><span>PUBLIC ARCHIVE · 2026</span></div>
+
+  <section class="section" id="photos">
+    <div class="section-head"><div><div class="section-kicker">01 / PHOTO ARCHIVE</div><h2>合照</h2></div><div class="section-desc">图片 · 文字描述</div></div>
+    <div class="grid">
+      <div class="empty">这里将展示你上传的合照。<br>正式接入后台后，可以添加多张图片、文字描述、日期和标签。</div>
+    </div>
+  </section>
+
+  <section class="section" id="variety">
+    <div class="section-head"><div><div class="section-kicker">02 / VARIETY MATERIALS</div><h2>综艺双人物料</h2></div><div class="section-desc">视频链接 · 预览图</div></div>
+    <div class="grid">
+      <div class="empty">这里将展示综艺双人物料。<br>可以填写 B 站、微博等外部链接，也可以自行上传截图作为封面。</div>
+    </div>
+  </section>
+
+  <section class="section" id="links">
+    <div class="section-head"><div><div class="section-kicker">03 / SOCIAL & REPOSTS</div><h2>外网搬运</h2></div><div class="section-desc">外部链接 · 来源说明</div></div>
+    <div class="grid">
+      <div class="empty">这里将展示外部平台内容。<br>可以保存原帖网址、文字说明和自备截图。</div>
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="about"><div><h2>关于这个归档站</h2><p>本网站为粉丝自建的非官方资料整理项目，与 ALPHA DRIVE ONE 及其所属公司无关。转载内容请尽量注明原始来源，并尊重原作者的版权与平台规则。</p></div><div class="eyebrow">UNOFFICIAL FAN PROJECT</div></div>
+  </section>
+</main>
+<footer class="wrap"><span>ALD1 ARCHIVE</span><span>MADE FOR ORGANIZING MOMENTS</span></footer>
+
+<div class="admin-panel" id="adminPanel" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+  <div class="admin-box">
+    <button class="close" id="adminClose" aria-label="关闭">×</button>
+    <div class="eyebrow">ADMIN AREA</div>
+    <h3 id="adminTitle">管理后台正在搭建</h3>
+    <p>当前版本是网站外观与栏目框架预览。管理员登录、图片上传、栏目编辑和内容发布将在接入数据库与身份验证后启用。现在不会保存或公开任何访客输入。</p>
+    <p><strong>权限设计：</strong>访客无需登录即可浏览；只有管理员账号可以新增、修改和删除内容。</p>
+  </div>
+</div>
+<script>
+  const panel=document.getElementById('adminPanel');
+  document.getElementById('adminOpen').addEventListener('click',e=>{e.preventDefault();panel.classList.add('open')});
+  document.getElementById('adminClose').addEventListener('click',()=>panel.classList.remove('open'));
+  panel.addEventListener('click',e=>{if(e.target===panel)panel.classList.remove('open')});
+</script>
+</body>
+</html>
