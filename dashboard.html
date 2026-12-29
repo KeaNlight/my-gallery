@@ -1,1 +1,188 @@
 
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>内容管理 · 安猪拉 ARCHIVE</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:20px;
+  background:#f5f3ef;
+  color:#292929;
+  font-family:system-ui,sans-serif
+}
+header{
+  max-width:850px;
+  margin:10px auto 24px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px
+}
+h1{font-size:23px;margin:0}
+.sub{font-size:13px;color:#888;margin-top:6px}
+button{
+  border:0;
+  border-radius:8px;
+  padding:10px 15px;
+  background:#292929;
+  color:white;
+  cursor:pointer
+}
+main{max-width:850px;margin:auto}
+.toolbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:16px
+}
+.count{font-size:13px;color:#777}
+.item{
+  background:white;
+  border:1px solid #e8e5df;
+  border-radius:12px;
+  padding:17px;
+  margin-bottom:12px;
+  overflow-wrap:anywhere
+}
+.item h3{font-size:17px;margin:0 0 8px}
+.item p{font-size:14px;color:#666;line-height:1.6}
+.meta{font-size:12px;color:#999;margin-top:12px}
+.status{font-size:12px;color:#666}
+#message{padding:20px 0;color:#777;font-size:14px}
+a{color:#555}
+@media(max-width:480px){
+  body{padding:14px}
+  header{align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>内容管理</h1>
+    <div class="sub">安猪拉 ARCHIVE · ADMIN</div>
+  </div>
+  <button id="logout">退出登录</button>
+</header>
+
+<main>
+  <div class="toolbar">
+    <strong>归档内容</strong>
+    <span class="count" id="count">正在加载</span>
+  </div>
+
+  <div id="message">正在读取数据库……</div>
+  <div id="items"></div>
+</main>
+
+<script>
+const message=document.getElementById("message");
+const container=document.getElementById("items");
+const count=document.getElementById("count");
+
+async function loadItems(){
+  try{
+    let response=await fetch("/api/admin/items",{
+      credentials:"same-origin",
+      cache:"no-store"
+    });
+
+    if(response.status===401){
+      const refreshed=await fetch("/api/admin/refresh",{
+        method:"POST",
+        credentials:"same-origin",
+        cache:"no-store"
+      });
+
+      if(refreshed.ok){
+        response=await fetch("/api/admin/items",{
+          credentials:"same-origin",
+          cache:"no-store"
+        });
+      }
+    }
+
+    if(!response.ok){
+      if(response.status===401||response.status===403){
+        location.href="/admin.html";
+        return;
+      }
+      throw new Error("读取内容失败，请稍后重试");
+    }
+
+    const data=await response.json();
+    const items=Array.isArray(data.items)?data.items:[];
+
+    count.textContent=`共 ${items.length} 条记录`;
+    container.replaceChildren();
+
+    if(items.length===0){
+      message.textContent="目前还没有归档内容。";
+      return;
+    }
+
+    message.textContent="";
+
+    items.forEach(item=>{
+      const card=document.createElement("article");
+      card.className="item";
+
+      const title=document.createElement("h3");
+      title.textContent=item.title||"未命名内容";
+
+      const description=document.createElement("p");
+      description.textContent=item.description||"暂无说明";
+
+      const category=document.createElement("div");
+      category.className="status";
+      category.textContent=`分类：${item.category||"未分类"} · 状态：${item.status||"未知"}`;
+
+      const date=document.createElement("div");
+      date.className="meta";
+      date.textContent=item.created_at
+        ?new Date(item.created_at).toLocaleString()
+        :"日期未知";
+
+      card.append(title,description,category,date);
+
+      if(item.external_url){
+        const link=document.createElement("a");
+        link.href=item.external_url;
+        link.target="_blank";
+        link.rel="noopener noreferrer";
+        link.textContent="打开外部链接";
+        link.style.display="inline-block";
+        link.style.marginTop="12px";
+        card.append(link);
+      }
+
+      container.append(card);
+    });
+
+  }catch(error){
+    message.textContent=error.message||"加载失败";
+  }
+}
+
+document.getElementById("logout").addEventListener("click",async()=>{
+  try{
+    await fetch("/api/admin/logout",{
+      method:"POST",
+      credentials:"same-origin"
+    });
+  }finally{
+    location.href="/admin.html";
+  }
+});
+
+loadItems();
+</script>
+</body>
+</html>
+
