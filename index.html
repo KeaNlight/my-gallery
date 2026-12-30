@@ -183,7 +183,75 @@
       console.error('归档内容加载失败：', error);
     }
   }
+  // 图片大图预览
+  const lightbox = document.createElement('div');
 
+  lightbox.id = 'imageLightbox';
+  lightbox.style.cssText = `
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:999;
+    background:rgba(15,15,15,.92);
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  `;
+
+  lightbox.innerHTML = `
+    <button id="lightboxClose"
+      aria-label="关闭大图"
+      style="
+        position:absolute;
+        top:18px;
+        right:18px;
+        width:42px;
+        height:42px;
+        border:0;
+        border-radius:50%;
+        background:rgba(255,255,255,.18);
+        color:white;
+        font-size:28px;
+        cursor:pointer;
+      ">×</button>
+
+    <img id="lightboxImage"
+      alt="图片大图预览"
+      style="
+        max-width:100%;
+        max-height:90vh;
+        object-fit:contain;
+        border-radius:8px;
+      ">
+  `;
+
+  document.body.appendChild(lightbox);
+
+  function closeLightbox() {
+    lightbox.style.display = 'none';
+    document.getElementById('lightboxImage').src = '';
+  }
+
+  document.querySelectorAll('.grid').forEach(grid => {
+    grid.addEventListener('click', event => {
+      const img = event.target.closest('.card .visual img');
+
+      if (!img) return;
+
+      document.getElementById('lightboxImage').src = img.src;
+      lightbox.style.display = 'flex';
+    });
+  });
+
+  document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+
+  lightbox.addEventListener('click', event => {
+    if (event.target === lightbox) closeLightbox();
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeLightbox();
+  });
   loadPublicItems();
       </script>
 </body>
