@@ -145,26 +145,37 @@ function escapeHtml(value) {
 }
 
 async function api(url, options = {}) {
-  let response = await fetch(url, {
-    ...options,
-    credentials: "same-origin"
-  });
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
 
-  if (response.status === 401) {
-    const refresh = await fetch("/api/admin/refresh", {
-      method: "POST",
-      credentials: "same-origin"
+  try {
+    let response = await fetch(url, {
+      ...options,
+      credentials: "same-origin",
+      signal: controller.signal
     });
 
-    if (refresh.ok) {
-      response = await fetch(url, {
-        ...options,
-        credentials: "same-origin"
+    if (response.status === 401) {
+      const refresh = await fetch("/api/admin/refresh", {
+        method: "POST",
+        credentials: "same-origin",
+        signal: controller.signal
       });
-    }
-  }
 
-  return response;
+      if (refresh.ok) {
+        response = await fetch(url, {
+          ...options,
+          credentials: "same-origin",
+          signal: controller.signal
+        });
+      }
+    }
+
+    return response;
+
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 async function loadItems() {
