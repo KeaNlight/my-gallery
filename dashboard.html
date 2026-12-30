@@ -231,21 +231,33 @@ document.getElementById("createForm").addEventListener("submit", async event => 
   const button = form.querySelector('button[type="submit"]');
 
   button.disabled = true;
-  message.textContent = "正在保存……";
+  message.textContent = "正在上传图片并保存……";
 
   try {
     const response = await api("/api/admin/create-item", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: data.get("title"),
-        category: data.get("category"),
-        description: data.get("description"),
-        external_url: data.get("externalUrl"),
-        status: data.get("status")
-      })
+      body: data
     });
 
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "保存失败");
+    }
+
+    form.reset();
+    message.textContent = "保存成功！";
+
+    await loadItems();
+
+  } catch (error) {
+    message.textContent = error.message;
+
+  } finally {
+    button.disabled = false;
+  }
+});
+  
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "保存失败");
 
