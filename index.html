@@ -198,22 +198,39 @@
     padding:20px;
   `;
 
-  lightbox.innerHTML = `
-    <button id="lightboxClose"
-      aria-label="关闭大图"
-      style="
-        position:absolute;
-        top:18px;
-        right:18px;
-        width:42px;
-        height:42px;
-        border:0;
-        border-radius:50%;
-        background:rgba(255,255,255,.18);
-        color:white;
-        font-size:28px;
-        cursor:pointer;
-      ">×</button>
+    lightbox.innerHTML = `
+    <div style="
+      position:absolute;
+      top:18px;
+      right:18px;
+      display:flex;
+      gap:10px;
+      align-items:center;
+    ">
+      <button id="lightboxDownload"
+        style="
+          border:0;
+          border-radius:999px;
+          padding:10px 16px;
+          background:rgba(255,255,255,.18);
+          color:white;
+          font-size:13px;
+          cursor:pointer;
+        ">↓ 下载原图</button>
+
+      <button id="lightboxClose"
+        aria-label="关闭大图"
+        style="
+          width:42px;
+          height:42px;
+          border:0;
+          border-radius:50%;
+          background:rgba(255,255,255,.18);
+          color:white;
+          font-size:28px;
+          cursor:pointer;
+        ">×</button>
+    </div>
 
     <img id="lightboxImage"
       alt="图片大图预览"
@@ -244,7 +261,42 @@
   });
 
   document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+  document.getElementById('lightboxDownload').addEventListener('click', async () => {
+    const img = document.getElementById('lightboxImage');
+    const button = document.getElementById('lightboxDownload');
 
+    if (!img.src) return;
+
+    button.disabled = true;
+    button.textContent = '正在准备……';
+
+    try {
+      const response = await fetch(img.src);
+
+      if (!response.ok) throw new Error('下载失败');
+
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = decodeURIComponent(
+        new URL(img.src).pathname.split('/').pop()
+      ) || 'archive-image';
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+
+    } catch (error) {
+      window.open(img.src, '_blank');
+    } finally {
+      button.disabled = false;
+      button.textContent = '↓ 下载原图';
+    }
+  });
   lightbox.addEventListener('click', event => {
     if (event.target === lightbox) closeLightbox();
   });
