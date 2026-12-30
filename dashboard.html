@@ -271,7 +271,8 @@ document.getElementById("createForm").addEventListener("submit", async event => 
     }
 
     form.reset();
-    message.textContent = "保存成功！";
+    message.textContent =
+  `保存成功！附加图片：${result.galleryCount} 张`;
 
     await loadItems();
 
