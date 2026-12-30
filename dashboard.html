@@ -207,6 +207,13 @@ countBox.textContent = `共 ${currentItems.length} 条记录`;
 
     itemsBox.innerHTML = currentItems.map(item => `
       <article class="item">
+      ${item.cover_path
+  ? `<img
+      src="https://wltkdgllwypvdnsvrdmu.supabase.co/storage/v1/object/public/archive-images/${encodeURIComponent(item.cover_path)}"
+      alt="${escapeHtml(item.title)}"
+      style="width:100%;max-height:300px;object-fit:contain;border-radius:8px;margin-bottom:12px;"
+    >`
+  : ""}
         <div class="item-title">${escapeHtml(item.title)}</div>
         <p class="item-desc">${escapeHtml(item.description)}</p>
         <div class="meta">
