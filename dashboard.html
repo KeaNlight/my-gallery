@@ -268,20 +268,6 @@ document.getElementById("createForm").addEventListener("submit", async event => 
     button.disabled = false;
   }
 });
-  
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || "保存失败");
-
-    form.reset();
-    message.textContent = "保存成功！";
-    await loadItems();
-  } catch (error) {
-    message.textContent = error.message;
-  } finally {
-    button.disabled = false;
-  }
-});
-
 
 itemsBox.addEventListener("click", async event => {
   const editButton = event.target.closest("[data-edit]");
