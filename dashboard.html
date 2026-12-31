@@ -314,7 +314,39 @@ itemsBox.addEventListener("click", async event => {
     form.elements.description.value = item.description || "";
     form.elements.externalUrl.value = item.external_url || "";
     form.elements.status.value = item.status || "draft";
+const imageBase =
+  "https://wltkdgllwypvdnsvrdmu.supabase.co/storage/v1/object/public/archive-images/";
 
+const coverBox = document.getElementById("editCover");
+
+coverBox.innerHTML = item.cover_path
+  ? `<img
+      src="${imageBase}${encodeURIComponent(item.cover_path)}"
+      style="max-width:100%;max-height:220px;object-fit:contain;border-radius:8px;"
+      alt="当前封面"
+    >`
+  : "目前没有封面图片";
+
+const galleryBox = document.getElementById("editGallery");
+
+const galleryImages = Array.isArray(item.item_images)
+  ? [...item.item_images].sort(
+      (a, b) => a.sort_order - b.sort_order
+    )
+  : [];
+
+galleryBox.innerHTML = galleryImages.length
+  ? galleryImages.map((image, index) => `
+      <div style="margin:10px 0;">
+        <img
+          src="${imageBase}${encodeURIComponent(image.storage_path)}"
+          style="width:100%;max-height:180px;object-fit:contain;border-radius:8px;"
+          alt="附加图片 ${index + 1}"
+        >
+        <p class="sub">第 ${index + 1} 张</p>
+      </div>
+    `).join("")
+  : "目前没有附加图片";
     document.getElementById("editMessage").textContent = "";
     editPanel.hidden = false;
     editPanel.scrollIntoView({ behavior: "smooth" });
