@@ -65,7 +65,7 @@ export async function onRequestGet({ request }) {
 
     // 读取归档内容
     const itemsResponse = await fetch(
-      `${SUPABASE_URL}/rest/v1/items?select=*&order=created_at.desc`,
+      `${SUPABASE_URL}/rest/v1/items?select=*,item_images(id,storage_path,sort_order)&order=created_at.desc`,
       {
         headers: {
           "apikey": SUPABASE_KEY,
