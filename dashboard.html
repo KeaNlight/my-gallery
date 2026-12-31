@@ -120,7 +120,20 @@
 
       <label>外部链接</label>
       <input name="externalUrl" type="url" placeholder="https://">
+<label>封面图片</label>
+<div id="editCover" style="margin:10px 0 16px;"></div>
 
+<label>图片管理</label>
+<div id="editGallery" style="margin:10px 0 16px;"></div>
+
+<label>添加更多图片</label>
+<input
+  id="editGalleryFiles"
+  type="file"
+  accept="image/jpeg,image/png,image/webp,image/gif"
+  multiple
+>
+<p class="sub">可以分批添加图片，之后也可以调整顺序。</p>
       <label>发布状态</label>
       <select name="status">
         <option value="draft">草稿</option>
