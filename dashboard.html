@@ -302,7 +302,7 @@ document.getElementById("createForm").addEventListener("submit", async event => 
   }
 });
 
-itemsBox.addEventListener("click", async event => {
+document.addEventListener("click", async event => {
   const editButton = event.target.closest("[data-edit]");
   const deleteButton = event.target.closest("[data-delete]");
 const moveUpButton = event.target.closest("[data-move-up]");
