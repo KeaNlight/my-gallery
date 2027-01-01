@@ -440,6 +440,11 @@ galleryBox.innerHTML = galleryImages.length
             data-move-down="${image.id}"
             ${index === galleryImages.length - 1 ? "disabled" : ""}
           >下移 ↓</button>
+          <button
+  type="button"
+  data-delete-image="${image.id}"
+  style="background:#b94b4b;color:white;"
+>删除图片</button>
         </div>
       </div>
     `).join("")
