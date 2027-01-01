@@ -342,13 +342,33 @@ const galleryImages = Array.isArray(item.item_images)
 
 galleryBox.innerHTML = galleryImages.length
   ? galleryImages.map((image, index) => `
-      <div style="margin:10px 0;">
+      <div style="
+        margin:12px 0;
+        padding:10px;
+        border:1px solid #ddd;
+        border-radius:10px;
+      ">
         <img
           src="${imageBase}${encodeURIComponent(image.storage_path)}"
           style="width:100%;max-height:180px;object-fit:contain;border-radius:8px;"
           alt="附加图片 ${index + 1}"
         >
+
         <p class="sub">第 ${index + 1} 张</p>
+
+        <div style="display:flex;gap:8px;">
+          <button
+            type="button"
+            data-move-up="${image.id}"
+            ${index === 0 ? "disabled" : ""}
+          >上移 ↑</button>
+
+          <button
+            type="button"
+            data-move-down="${image.id}"
+            ${index === galleryImages.length - 1 ? "disabled" : ""}
+          >下移 ↓</button>
+        </div>
       </div>
     `).join("")
   : "目前没有附加图片";
