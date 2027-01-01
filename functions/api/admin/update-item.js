@@ -252,6 +252,7 @@ if (orderValue) {
       inserted.forEach(row => insertedImageIds.push(row.id));
     }
 // 更新已有附加图片的排序
+// 更新附加图片排序
 if (Array.isArray(imageOrder)) {
   const uniqueIds = [...new Set(imageOrder)];
 
@@ -276,16 +277,21 @@ if (Array.isArray(imageOrder)) {
   const existingImages = await existingResponse.json();
   const existingIds = existingImages.map(image => image.id);
 
+  const newIds = insertedImageIds;
+
+  const finalOrder = [...imageOrder, ...newIds];
+
   if (
-    uniqueIds.length !== existingIds.length ||
-    uniqueIds.some(imageId => !existingIds.includes(imageId))
+    finalOrder.length !== existingIds.length ||
+    new Set(finalOrder).size !== existingIds.length ||
+    existingIds.some(imageId => !finalOrder.includes(imageId))
   ) {
     throw new Error("图片列表已变化，请重新打开编辑页面");
   }
 
-  for (let index = 0; index < imageOrder.length; index++) {
+  for (let index = 0; index < finalOrder.length; index++) {
     const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/item_images?id=eq.${encodeURIComponent(imageOrder[index])}&item_id=eq.${encodeURIComponent(id)}`,
+      `${SUPABASE_URL}/rest/v1/item_images?id=eq.${encodeURIComponent(finalOrder[index])}&item_id=eq.${encodeURIComponent(id)}`,
       {
         method: "PATCH",
         headers: {
