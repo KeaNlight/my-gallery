@@ -519,7 +519,15 @@ document.getElementById("editForm").addEventListener("submit", async event => {
   for (const file of galleryFiles) {
     uploadData.append("galleryImages", file);
   }
+const currentItem = currentItems.find(
+  item => item.id === form.elements.id.value
+);
 
+const imageOrder = Array.isArray(currentItem?.item_images)
+  ? currentItem.item_images.map(image => image.id)
+  : [];
+
+uploadData.append("imageOrder", JSON.stringify(imageOrder));
   try {
     const response = await api("/api/admin/update-item", {
       method: "POST",
