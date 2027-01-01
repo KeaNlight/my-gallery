@@ -251,7 +251,59 @@ if (orderValue) {
       const inserted = await imageResponse.json();
       inserted.forEach(row => insertedImageIds.push(row.id));
     }
+// 更新已有附加图片的排序
+if (Array.isArray(imageOrder)) {
+  const uniqueIds = [...new Set(imageOrder)];
 
+  if (uniqueIds.length !== imageOrder.length) {
+    throw new Error("图片顺序数据无效");
+  }
+
+  const existingResponse = await fetch(
+    `${SUPABASE_URL}/rest/v1/item_images?item_id=eq.${encodeURIComponent(id)}&select=id`,
+    {
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${token}`
+      }
+    }
+  );
+
+  if (!existingResponse.ok) {
+    throw new Error("读取图片列表失败");
+  }
+
+  const existingImages = await existingResponse.json();
+  const existingIds = existingImages.map(image => image.id);
+
+  if (
+    uniqueIds.length !== existingIds.length ||
+    uniqueIds.some(imageId => !existingIds.includes(imageId))
+  ) {
+    throw new Error("图片列表已变化，请重新打开编辑页面");
+  }
+
+  for (let index = 0; index < imageOrder.length; index++) {
+    const response = await fetch(
+      `${SUPABASE_URL}/rest/v1/item_images?id=eq.${encodeURIComponent(imageOrder[index])}&item_id=eq.${encodeURIComponent(id)}`,
+      {
+        method: "PATCH",
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          sort_order: index + 1
+        })
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("保存图片顺序失败");
+    }
+  }
+}
     const updateData = {
       title: title.trim(),
       description: description || "",
