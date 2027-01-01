@@ -305,7 +305,79 @@ document.getElementById("createForm").addEventListener("submit", async event => 
 itemsBox.addEventListener("click", async event => {
   const editButton = event.target.closest("[data-edit]");
   const deleteButton = event.target.closest("[data-delete]");
+const moveUpButton = event.target.closest("[data-move-up]");
+const moveDownButton = event.target.closest("[data-move-down]");
 
+if (moveUpButton || moveDownButton) {
+  const imageId = moveUpButton
+    ? moveUpButton.dataset.moveUp
+    : moveDownButton.dataset.moveDown;
+
+  const item = currentItems.find(
+    x => x.id === document.querySelector(
+      '#editForm [name="id"]'
+    ).value
+  );
+
+  if (!item || !Array.isArray(item.item_images)) return;
+
+  const images = [...item.item_images].sort(
+    (a, b) => a.sort_order - b.sort_order
+  );
+
+  const index = images.findIndex(image => image.id === imageId);
+
+  if (index < 0) return;
+
+  const targetIndex = moveUpButton ? index - 1 : index + 1;
+
+  if (targetIndex < 0 || targetIndex >= images.length) return;
+
+  [images[index], images[targetIndex]] =
+    [images[targetIndex], images[index]];
+
+  item.item_images = images.map((image, order) => ({
+    ...image,
+    sort_order: order + 1
+  }));
+
+  const imageBase =
+    "https://wltkdgllwypvdnsvrdmu.supabase.co/storage/v1/object/public/archive-images/";
+
+  document.getElementById("editGallery").innerHTML =
+    item.item_images.map((image, order) => `
+      <div style="
+        margin:12px 0;
+        padding:10px;
+        border:1px solid #ddd;
+        border-radius:10px;
+      ">
+        <img
+          src="${imageBase}${encodeURIComponent(image.storage_path)}"
+          style="width:100%;max-height:180px;object-fit:contain;border-radius:8px;"
+          alt="附加图片 ${order + 1}"
+        >
+
+        <p class="sub">第 ${order + 1} 张</p>
+
+        <div style="display:flex;gap:8px;">
+          <button
+            type="button"
+            data-move-up="${image.id}"
+            ${order === 0 ? "disabled" : ""}
+          >上移 ↑</button>
+
+          <button
+            type="button"
+            data-move-down="${image.id}"
+            ${order === item.item_images.length - 1 ? "disabled" : ""}
+          >下移 ↓</button>
+        </div>
+      </div>
+    `).join("");
+
+  return;
+}
   if (editButton) {
     const item = currentItems.find(
       x => x.id === editButton.dataset.edit
