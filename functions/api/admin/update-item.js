@@ -147,7 +147,7 @@ export async function onRequestPost({ request }) {
     let id, title, description, category, external_url, status;
     let coverFile = null;
     let galleryFiles = [];
-
+let imageOrder = null;
     const contentType = request.headers.get("Content-Type") || "";
 
     if (contentType.includes("multipart/form-data")) {
@@ -167,6 +167,11 @@ export async function onRequestPost({ request }) {
 
       galleryFiles = form.getAll("galleryImages")
         .filter(file => file instanceof File && file.size > 0);
+   const orderValue = form.get("imageOrder");
+
+if (orderValue) {
+  imageOrder = JSON.parse(orderValue);
+}
     } else {
       const data = await request.json();
 
