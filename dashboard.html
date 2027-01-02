@@ -465,7 +465,12 @@ coverBox.innerHTML = item.cover_path
     >`
   : "目前没有封面图片";
 
-const galleryBox = document.getElementById("editGallery");
+const galleryImages = Array.isArray(item.item_images)
+  ? [...item.item_images].sort(
+      (a, b) => a.sort_order - b.sort_order
+    )
+  : [];
+
 galleryOrder = galleryImages.map(image => ({
   type: "existing",
   image
