@@ -674,6 +674,7 @@ uploadData.append("imageOrder", JSON.stringify(imageOrder));
     await loadItems();
     document.getElementById("editGalleryFiles").value = "";
 document.getElementById("editCoverFile").value = "";
+    document.getElementById("editNewGalleryPreview").innerHTML = "";
     editPanel.hidden = true;
 
   } catch (error) {
