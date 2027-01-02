@@ -279,8 +279,22 @@ if (Array.isArray(imageOrder)) {
 
   const newIds = insertedImageIds;
 
-  const finalOrder = [...imageOrder, ...newIds];
+const finalOrder = imageOrder.map(value => {
+  if (typeof value === "string") {
+    return value;
+  }
 
+  if (
+    value &&
+    typeof value === "object" &&
+    value.type === "new" &&
+    Number.isInteger(value.index)
+  ) {
+    return newIds[value.index];
+  }
+
+  return null;
+});
   if (
     finalOrder.length !== existingIds.length ||
     new Set(finalOrder).size !== existingIds.length ||
