@@ -319,9 +319,6 @@ if (deleteImageButton) {
 
   if (!item) return;
 
-  if (!confirm("确定删除这张附加图片吗？删除后无法恢复。")) {
-    return;
-  }
 
   deleteImageButton.disabled = true;
 const originalText = deleteImageButton.textContent;
@@ -348,7 +345,8 @@ deleteImageButton.style.opacity = "0.6";
     item.item_images = item.item_images.filter(
       image => image.id !== imageId
     );
-
+const imageBase =
+  "https://wltkdgllwypvdnsvrdmu.supabase.co/storage/v1/object/public/archive-images/";
     const galleryBox = document.getElementById("editGallery");
 
 const remainingImages = [...item.item_images].sort(
