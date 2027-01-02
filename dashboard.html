@@ -642,6 +642,8 @@ uploadData.append("imageOrder", JSON.stringify(imageOrder));
       `修改成功！新增附加图片：${result.galleryCount || 0} 张`;
 
     await loadItems();
+    document.getElementById("editGalleryFiles").value = "";
+document.getElementById("editCoverFile").value = "";
     editPanel.hidden = true;
 
   } catch (error) {
