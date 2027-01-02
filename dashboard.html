@@ -593,11 +593,14 @@ document.getElementById("cancelEdit").addEventListener("click", () => {
   editPanel.hidden = true;
 });
 
-  document.getElementById("editGalleryFiles").addEventListener("change", event => {
-  const preview = document.getElementById("editNewGalleryPreview");
-  const files = Array.from(event.target.files);
+  
+let pendingGalleryFiles = [];
 
-  preview.innerHTML = files.map((file, index) => {
+const galleryFileInput = document.getElementById("editGalleryFiles");
+const newGalleryPreview = document.getElementById("editNewGalleryPreview");
+
+function renderNewGalleryPreview() {
+  newGalleryPreview.innerHTML = pendingGalleryFiles.map((file, index) => {
     const url = URL.createObjectURL(file);
 
     return `
@@ -611,11 +614,70 @@ document.getElementById("cancelEdit").addEventListener("click", () => {
           style="width:100%;height:130px;object-fit:contain;"
           alt="待上传图片 ${index + 1}"
         >
+
         <p class="sub">待上传 ${index + 1}</p>
+
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <button
+            type="button"
+            data-pending-up="${index}"
+            ${index === 0 ? "disabled" : ""}
+          >上移 ↑</button>
+
+          <button
+            type="button"
+            data-pending-down="${index}"
+            ${index === pendingGalleryFiles.length - 1 ? "disabled" : ""}
+          >下移 ↓</button>
+        </div>
       </div>
     `;
   }).join("");
+}
+
+galleryFileInput.addEventListener("change", event => {
+  pendingGalleryFiles = Array.from(event.target.files);
+  renderNewGalleryPreview();
 });
+
+newGalleryPreview.addEventListener("click", event => {
+  const upButton = event.target.closest("[data-pending-up]");
+  const downButton = event.target.closest("[data-pending-down]");
+
+  if (!upButton && !downButton) return;
+
+  const index = Number(
+    upButton
+      ? upButton.dataset.pendingUp
+      : downButton.dataset.pendingDown
+  );
+
+  const targetIndex = upButton ? index - 1 : index + 1;
+
+  if (
+    targetIndex < 0 ||
+    targetIndex >= pendingGalleryFiles.length
+  ) return;
+
+  [
+    pendingGalleryFiles[index],
+    pendingGalleryFiles[targetIndex]
+  ] = [
+    pendingGalleryFiles[targetIndex],
+    pendingGalleryFiles[index]
+  ];
+
+  const transfer = new DataTransfer();
+
+  pendingGalleryFiles.forEach(file => {
+    transfer.items.add(file);
+  });
+
+  galleryFileInput.files = transfer.files;
+
+  renderNewGalleryPreview();
+});
+
   
 document.getElementById("editForm").addEventListener("submit", async event => {
   event.preventDefault();
@@ -675,6 +737,7 @@ uploadData.append("imageOrder", JSON.stringify(imageOrder));
     document.getElementById("editGalleryFiles").value = "";
 document.getElementById("editCoverFile").value = "";
     document.getElementById("editNewGalleryPreview").innerHTML = "";
+   pendingGalleryFiles = [];
     editPanel.hidden = true;
 
   } catch (error) {
