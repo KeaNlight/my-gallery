@@ -677,31 +677,37 @@ galleryFileInput.addEventListener("change", event => {
 });
 
 newGalleryPreview.addEventListener("click", event => {
-  const upButton = event.target.closest("[data-pending-up]");
-  const downButton = event.target.closest("[data-pending-down]");
+
+document.getElementById("editGallery").addEventListener("click", event => {
+  const upButton = event.target.closest("[data-gallery-up]");
+  const downButton = event.target.closest("[data-gallery-down]");
 
   if (!upButton && !downButton) return;
 
   const index = Number(
     upButton
-      ? upButton.dataset.pendingUp
-      : downButton.dataset.pendingDown
+      ? upButton.dataset.galleryUp
+      : downButton.dataset.galleryDown
   );
 
   const targetIndex = upButton ? index - 1 : index + 1;
 
   if (
     targetIndex < 0 ||
-    targetIndex >= pendingGalleryFiles.length
+    targetIndex >= galleryOrder.length
   ) return;
 
   [
-    pendingGalleryFiles[index],
-    pendingGalleryFiles[targetIndex]
+    galleryOrder[index],
+    galleryOrder[targetIndex]
   ] = [
-    pendingGalleryFiles[targetIndex],
-    pendingGalleryFiles[index]
+    galleryOrder[targetIndex],
+    galleryOrder[index]
   ];
+
+  pendingGalleryFiles = galleryOrder
+    .filter(entry => entry.type === "new")
+    .map(entry => entry.file);
 
   const transfer = new DataTransfer();
 
@@ -711,8 +717,9 @@ newGalleryPreview.addEventListener("click", event => {
 
   galleryFileInput.files = transfer.files;
 
-  renderNewGalleryPreview();
+  renderGalleryOrder();
 });
+
 
   
 document.getElementById("editForm").addEventListener("submit", async event => {
