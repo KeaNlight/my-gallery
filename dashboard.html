@@ -397,6 +397,8 @@ galleryBox.innerHTML = remainingImages.length
   } catch (error) {
     alert(error.message);
     deleteImageButton.disabled = false;
+ deleteImageButton.textContent = originalText;
+deleteImageButton.style.opacity = "1";
   }
 
   return;
