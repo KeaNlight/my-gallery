@@ -324,7 +324,9 @@ if (deleteImageButton) {
   }
 
   deleteImageButton.disabled = true;
-
+const originalText = deleteImageButton.textContent;
+deleteImageButton.textContent = "正在删除…";
+deleteImageButton.style.opacity = "0.6";
   try {
     const response = await api("/api/admin/delete-image", {
       method: "POST",
